@@ -28,3 +28,5 @@ __pycache__/
 # Temporary files
 *.log
 .DS_Store
+
+!models/best_churn_model.pkl

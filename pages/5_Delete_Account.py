@@ -1,0 +1,80 @@
+
+import streamlit as st
+import requests
+
+API_URL = "http://127.0.0.1:8000"
+
+st.set_page_config(
+    page_title="Delete Account | ConnectTel",
+    page_icon="🗑️",
+    layout="centered"
+)
+
+st.title("🗑️ Delete Account")
+
+st.warning(
+    "Account deletion is permanent. Your account information "
+    "will be removed and this action cannot be undone."
+)
+
+if "access_token" not in st.session_state:
+    st.error("Please login first.")
+    st.page_link("pages/1_Login.py", label="Go to Login")
+    st.stop()
+
+st.write("Logged in as:")
+st.write(st.session_state.get("user_email", "User"))
+
+st.divider()
+
+confirm = st.checkbox(
+    "I understand that deleting my account is permanent."
+)
+
+if st.button(
+    "Permanently Delete My Account",
+    type="primary",
+    use_container_width=True
+):
+
+    if not confirm:
+        st.warning("Please confirm before deleting your account.")
+
+    else:
+        token = st.session_state["access_token"]
+
+        try:
+            response = requests.delete(
+                f"{API_URL}/auth/delete-account",
+                headers={
+                    "Authorization": f"Bearer {token}"
+                },
+                timeout=10
+            )
+
+            if response.status_code == 200:
+
+                st.session_state.pop("access_token", None)
+                st.session_state.pop("user_email", None)
+
+                st.success("Your account has been deleted.")
+
+                st.switch_page("streamlit_app.py")
+
+            else:
+                st.error(
+                    response.json().get(
+                        "detail",
+                        "Unable to delete account."
+                    )
+                )
+
+        except requests.exceptions.RequestException:
+            st.error("Cannot connect to FastAPI server.")
+
+st.divider()
+
+st.page_link(
+    "pages/1_Login.py",
+    label="← Back to Login"
+)

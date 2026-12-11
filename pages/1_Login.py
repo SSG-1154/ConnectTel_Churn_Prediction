@@ -1,0 +1,65 @@
+
+import streamlit as st
+import requests
+
+API_URL = "http://127.0.0.1:8000"
+
+st.set_page_config(
+    page_title="Login | ConnectTel",
+    page_icon="🔐",
+    layout="centered"
+)
+
+st.title("🔐 ConnectTel Login")
+st.subheader("Welcome Back!")
+st.write("Login to access your Customer Churn Dashboard.")
+
+if "access_token" not in st.session_state:
+    st.session_state.access_token = None
+
+with st.form("login_form"):
+    email = st.text_input("Email Address", placeholder="Enter your email")
+    password = st.text_input(
+        "Password",
+        type="password",
+        placeholder="Enter your password"
+    )
+
+    login_button = st.form_submit_button(
+        "Login",
+        use_container_width=True
+    )
+
+if login_button:
+    if not email or not password:
+        st.warning("Please enter email and password.")
+    else:
+        try:
+            response = requests.post(
+                f"{API_URL}/auth/login",
+                json={
+                    "email": email,
+                    "password": password
+                },
+                timeout=10
+            )
+
+            if response.status_code == 200:
+                result = response.json()
+
+                st.session_state.access_token = result["access_token"]
+                st.session_state.user_email = email
+
+                st.success("Login successful!")
+                st.info("You are now authenticated.")
+            else:
+                st.error(response.json().get("detail", "Login failed."))
+
+        except requests.exceptions.RequestException:
+            st.error("Cannot connect to backend. Check FastAPI server.")
+
+st.divider()
+
+st.write("New to ConnectTel?")
+st.page_link("pages/2_Register.py", label="Create an Account")
+st.page_link("pages/3_Forgot_Password.py", label="Forgot Password?")
