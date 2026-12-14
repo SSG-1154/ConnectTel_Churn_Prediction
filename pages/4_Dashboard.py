@@ -11,7 +11,7 @@ st.set_page_config(
 )
 
 # LOGIN CHECK
-if "access_token" not in st.session_state:
+if not st.session_state.get("access_token"):
     st.warning("Please login first.")
     st.page_link("pages/1_Login.py", label="Go to Login")
     st.stop()
@@ -28,6 +28,7 @@ def load_data():
 @st.cache_resource
 def load_model():
     return joblib.load(MODEL_PATH)
+
 
 st.title("📊 ConnectTel Customer Churn Dashboard")
 st.write("Customer analytics and Machine Learning prediction platform.")
@@ -192,13 +193,17 @@ with st.form("prediction_form"):
         )
 
     monthly_charges = st.number_input(
-        "Monthly Charges", min_value=0.0,
-        max_value=2000.0, value=70.0
+        "Monthly Charges",
+        min_value=0.0,
+        max_value=2000.0,
+        value=70.0
     )
 
     total_charges = st.number_input(
-        "Total Charges", min_value=0.0,
-        max_value=100000.0, value=840.0
+        "Total Charges",
+        min_value=0.0,
+        max_value=100000.0,
+        value=840.0
     )
 
     submitted = st.form_submit_button(
@@ -238,7 +243,9 @@ with st.form("prediction_form"):
 
         if prediction == 1:
             st.error("⚠️ Customer is predicted to CHURN")
-            st.write("Recommended action: Consider personalized retention support.")
+            st.write(
+                "Recommended action: Consider personalized retention support."
+            )
         else:
             st.success("✅ Customer is predicted to STAY")
             st.write("Continue regular customer engagement.")
@@ -250,15 +257,20 @@ with st.form("prediction_form"):
 
         st.progress(float(probability))
 
+
 # SIDEBAR
 with st.sidebar:
+
     st.title("ConnectTel")
     st.caption("Customer Analytics Platform")
 
     st.divider()
 
     st.write("Logged in as:")
-    st.write(st.session_state.get("user_email", "User"))
+
+    # FIX: Handle None or empty email
+    user_email = st.session_state.get("user_email") or "User"
+    st.write(user_email)
 
     if st.button("Logout", use_container_width=True):
         st.session_state.pop("access_token", None)
