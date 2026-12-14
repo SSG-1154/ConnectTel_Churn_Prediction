@@ -1,8 +1,12 @@
 
+import os
 import streamlit as st
 import requests
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = os.getenv(
+    "API_URL",
+    "http://127.0.0.1:8000"
+).rstrip("/")
 
 st.set_page_config(
     page_title="Delete Account | ConnectTel",
@@ -49,7 +53,7 @@ if st.button(
                 headers={
                     "Authorization": f"Bearer {token}"
                 },
-                timeout=10
+                timeout=30
             )
 
             if response.status_code == 200:
@@ -58,19 +62,21 @@ if st.button(
                 st.session_state.pop("user_email", None)
 
                 st.success("Your account has been deleted.")
-
                 st.switch_page("streamlit_app.py")
 
             else:
-                st.error(
-                    response.json().get(
+                try:
+                    error = response.json().get(
                         "detail",
                         "Unable to delete account."
                     )
-                )
+                except ValueError:
+                    error = "Unable to delete account."
+
+                st.error(error)
 
         except requests.exceptions.RequestException:
-            st.error("Cannot connect to FastAPI server.")
+            st.error("Cannot connect to backend. Please try again.")
 
 st.divider()
 

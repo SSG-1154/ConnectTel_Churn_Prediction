@@ -1,8 +1,12 @@
 
+import os
 import streamlit as st
 import requests
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = os.getenv(
+    "API_URL",
+    "http://127.0.0.1:8000"
+)
 
 st.set_page_config(
     page_title="Register | ConnectTel",
@@ -60,23 +64,25 @@ if register_button:
                     "email": email,
                     "password": password
                 },
-                timeout=10
+                timeout=30
             )
 
             if response.status_code == 200:
                 st.success("Account created successfully!")
                 st.info("Please go to Login page to continue.")
-
             else:
-                st.error(
-                    response.json().get(
+                try:
+                    error = response.json().get(
                         "detail",
                         "Registration failed."
                     )
-                )
+                except ValueError:
+                    error = "Registration failed."
+
+                st.error(error)
 
         except requests.exceptions.RequestException:
-            st.error("Cannot connect to backend.")
+            st.error("Cannot connect to backend. Please try again.")
 
 st.divider()
 

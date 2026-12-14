@@ -1,8 +1,12 @@
 
+import os
 import streamlit as st
 import requests
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = os.getenv(
+    "API_URL",
+    "http://127.0.0.1:8000"
+)
 
 st.set_page_config(
     page_title="Login | ConnectTel",
@@ -41,7 +45,7 @@ if login_button:
                     "email": email,
                     "password": password
                 },
-                timeout=10
+                timeout=30
             )
 
             if response.status_code == 200:
@@ -53,10 +57,15 @@ if login_button:
                 st.success("Login successful!")
                 st.info("You are now authenticated.")
             else:
-                st.error(response.json().get("detail", "Login failed."))
+                try:
+                    error = response.json().get("detail", "Login failed.")
+                except ValueError:
+                    error = "Login failed."
+
+                st.error(error)
 
         except requests.exceptions.RequestException:
-            st.error("Cannot connect to backend. Check FastAPI server.")
+            st.error("Cannot connect to backend. Please try again.")
 
 st.divider()
 
