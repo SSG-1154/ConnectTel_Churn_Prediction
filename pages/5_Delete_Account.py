@@ -3,10 +3,15 @@ import os
 import streamlit as st
 import requests
 
-API_URL = os.getenv(
-    "API_URL",
-    "http://127.0.0.1:8000"
-).rstrip("/")
+# Backend API URL
+try:
+    API_URL = st.secrets["API_URL"].rstrip("/")
+except (KeyError, FileNotFoundError):
+    API_URL = os.getenv(
+        "API_URL",
+        "http://127.0.0.1:8000"
+    ).rstrip("/")
+
 
 st.set_page_config(
     page_title="Delete Account | ConnectTel",
@@ -21,7 +26,8 @@ st.warning(
     "will be removed and this action cannot be undone."
 )
 
-if "access_token" not in st.session_state:
+# Check login
+if "access_token" not in st.session_state or not st.session_state.access_token:
     st.error("Please login first.")
     st.page_link("pages/1_Login.py", label="Go to Login")
     st.stop()
@@ -57,7 +63,6 @@ if st.button(
             )
 
             if response.status_code == 200:
-
                 st.session_state.pop("access_token", None)
                 st.session_state.pop("user_email", None)
 
@@ -76,7 +81,10 @@ if st.button(
                 st.error(error)
 
         except requests.exceptions.RequestException:
-            st.error("Cannot connect to backend. Please try again.")
+            st.error(
+                "Cannot connect to backend. Please try again."
+            )
+
 
 st.divider()
 
